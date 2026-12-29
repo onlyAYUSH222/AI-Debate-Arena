@@ -2,6 +2,7 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 load_dotenv()
 
@@ -39,7 +40,23 @@ def get_client():
             for proxy_var in PROXY_ENV_VARS:
                 os.environ.pop(proxy_var, None)
 
-        _client = genai.Client(api_key=api_key)
+        retry_options = types.HttpRetryOptions(
+            attempts=5,
+            initial_delay=2.0,
+            exp_base=2.0,
+            max_delay=30.0,
+            jitter=1.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504]
+        )
+
+        http_options = types.HttpOptions(
+            retry_options=retry_options
+        )
+
+        _client = genai.Client(
+            api_key=api_key,
+            http_options=http_options
+        )
 
     return _client
 
