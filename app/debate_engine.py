@@ -26,14 +26,14 @@ def get_client():
 
     if _client is None:
         try:
-    api_key = st.secrets["GEMINI_API_KEY"]
-except Exception:
-    api_key = os.getenv("GEMINI_API_KEY")
+            api_key = st.secrets["GEMINI_API_KEY"]
+        except Exception:
+            api_key = os.getenv("GEMINI_API_KEY")
 
-if not api_key:
-    raise DebateEngineError(
-        "GEMINI_API_KEY is missing. Configure it in Streamlit Secrets or your .env file."
-    )
+        if not api_key:
+            raise DebateEngineError(
+                "GEMINI_API_KEY is missing. Configure it in Streamlit Secrets or your .env file."
+            )
 
         if os.getenv("GEMINI_USE_SYSTEM_PROXY") != "1":
             for proxy_var in PROXY_ENV_VARS:
